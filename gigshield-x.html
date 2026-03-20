@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GigShield X — AI Income Protection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080a12;
+      --bg2: #0d0f1a;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.09);
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f97316;
+      --yellow: #eab308;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 20px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* BG GLOWS */
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+    .bg-glow::before {
+      content: '';
+      position: absolute; top: -20%; left: -10%;
+      width: 55%; height: 55%;
+      background: radial-gradient(ellipse, rgba(59,130,246,0.12), transparent 70%);
+      border-radius: 50%;
+    }
+    .bg-glow::after {
+      content: '';
+      position: absolute; top: 10%; right: -15%;
+      width: 60%; height: 60%;
+      background: radial-gradient(ellipse, rgba(139,92,246,0.10), transparent 70%);
+      border-radius: 50%;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(8,10,18,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: all .3s;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .nav-logo-text { font-size: 20px; font-weight: 800; color: var(--text); }
+    .nav-logo-text span { color: var(--blue); }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border: none; background: none;
+      text-decoration: none; transition: all .2s;
+    }
+    .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-emergency {
+      padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      background: linear-gradient(135deg, var(--red), var(--orange));
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 0 20px rgba(239,68,68,0.4);
+      transition: all .2s;
+    }
+    .nav-emergency:hover { box-shadow: 0 0 30px rgba(239,68,68,0.6); transform: scale(1.03); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .ai-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
+      font-size: 12px; font-weight: 600; color: var(--green);
+    }
+    .ai-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      animation: pulse-dot 1.5s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+      50% { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+    }
+    .btn-signin {
+      padding: 8px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      background: #fff; color: #000; border: none; cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-signin:hover { background: #e2e8f0; }
+
+    /* MAIN */
+    main { position: relative; z-index: 1; }
+    section { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+    /* HERO */
+    .hero {
+      padding-top: 140px; padding-bottom: 80px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 32px;
+    }
+    .simulate-btn {
+      padding: 12px 28px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 0 30px rgba(239,68,68,0.4);
+      transition: all .25s; display: flex; align-items: center; gap: 8px;
+    }
+    .simulate-btn:hover { box-shadow: 0 0 45px rgba(239,68,68,0.65); transform: scale(1.04); }
+    .hero h1 {
+      font-size: clamp(44px, 7vw, 80px); font-weight: 900; line-height: 1.08;
+      letter-spacing: -2px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--blue), #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 560px; line-height: 1.6; }
+    .protected-counter {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); border-radius: 18px; padding: 18px 28px;
+    }
+    .protected-counter .icon { font-size: 24px; color: var(--blue); }
+    .protected-counter .label { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+    .protected-counter .amount { font-size: 26px; font-weight: 800; }
+
+    /* FLASH overlay */
+    .flash-overlay {
+      position: fixed; inset: 0; z-index: 200; pointer-events: none;
+      background: rgba(239,68,68,0.08);
+      animation: flash 2s infinite;
+    }
+    @keyframes flash { 0%,100%{opacity:0} 50%{opacity:1} }
+
+    /* ALERT BANNER */
+    .alert-banner {
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius); padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 32px;
+      animation: glow-border 2s infinite;
+    }
+    @keyframes glow-border {
+      0%,100%{border-color:rgba(239,68,68,0.3); box-shadow:none}
+      50%{border-color:rgba(239,68,68,0.7); box-shadow:0 0 20px rgba(239,68,68,0.2)}
+    }
+    .alert-left { display: flex; align-items: center; gap: 12px; }
+    .alert-icon {
+      background: rgba(239,68,68,0.15); padding: 8px; border-radius: 12px; font-size: 20px;
+    }
+    .alert-title { font-weight: 600; color: #fca5a5; font-size: 15px; }
+    .alert-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .btn-protect {
+      padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      background: var(--orange); color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 0 15px rgba(249,115,22,0.4); white-space: nowrap; transition: all .2s;
+    }
+    .btn-protect:hover { opacity: .85; }
+
+    /* GRID */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    @media(max-width:768px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+
+    /* CARD */
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; backdrop-filter: blur(20px);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.3);
+      transition: border-color .3s;
+    }
+    .card.high-risk { border-color: rgba(239,68,68,0.4); box-shadow: 0 0 30px rgba(239,68,68,0.1); }
+    .card-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 18px; }
+
+    /* SECTION HEADER */
+    .sec-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .sec-title { font-size: 22px; font-weight: 800; }
+    .toggle-group {
+      display: flex; align-items: center; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+    }
+    .toggle-btn {
+      padding: 6px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer; transition: all .2s;
+      background: none; color: var(--muted);
+    }
+    .toggle-btn.active { background: rgba(255,255,255,0.15); color: #fff; }
+
+    /* RISK CARD */
+    .risk-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+    .risk-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .risk-badge.low { background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.25); }
+    .risk-badge.high { background: rgba(239,68,68,.12); color: #f87171; border: 1px solid rgba(239,68,68,.25); }
+    .risk-badge.medium { background: rgba(234,179,8,.12); color: #facc15; border: 1px solid rgba(234,179,8,.25); }
+
+    /* Circular progress */
+    .ring-wrap { position: relative; width: 70px; height: 70px; }
+    .ring-wrap canvas { position: absolute; top: 0; left: 0; }
+    .ring-label {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .risk-amount { font-size: 44px; font-weight: 900; margin: 12px 0 20px; line-height: 1; }
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .risk-stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .risk-stat-val { font-size: 14px; font-weight: 600; }
+
+    /* PAYOUT */
+    .payout-card {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(59,130,246,0.08));
+      border: 1px solid rgba(16,185,129,0.25); border-radius: var(--radius); padding: 40px;
+      display: flex; flex-wrap: wrap; gap: 40px; align-items: center;
+    }
+    .payout-left { flex: 1; min-width: 240px; }
+    .payout-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(16,185,129,.15); color: #34d399; border: 1px solid rgba(16,185,129,.3);
+      margin-bottom: 16px;
+    }
+    .payout-amount { font-size: 60px; font-weight: 900; line-height: 1; color: #34d399; margin-bottom: 8px; }
+    .payout-sub { color: var(--muted); font-size: 15px; }
+    .payout-right {
+      min-width: 280px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; flex: 1;
+    }
+    .payout-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+    .payout-row:last-child { border-bottom: none; color: #34d399; font-weight: 800; font-size: 18px; }
+
+    /* HEATMAP */
+    .heatmap-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+    .heat-cell {
+      aspect-ratio: 1; border-radius: 8px; cursor: pointer;
+      border: 1px solid transparent; transition: all .2s; position: relative;
+    }
+    .heat-cell.safe { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.25); }
+    .heat-cell.medium { background: rgba(234,179,8,.2); border-color: rgba(234,179,8,.3); }
+    .heat-cell.active { background: rgba(239,68,68,.25); border-color: rgba(239,68,68,.4); animation: pulse-cell 2s infinite; }
+    @keyframes pulse-cell { 0%,100%{opacity:.7} 50%{opacity:1} }
+    .heat-cell:hover { transform: scale(1.15); z-index: 10; }
+    .heat-tooltip {
+      display: none; position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+      background: rgba(13,15,26,0.95); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; white-space: nowrap; z-index: 20;
+    }
+    .heat-cell:hover .heat-tooltip { display: block; }
+    .heat-live {
+      display: flex; align-items: center; gap: 8px; margin-top: 16px;
+      background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.2);
+      border-radius: 12px; padding: 12px 16px; font-size: 13px; font-weight: 600; color: #fca5a5;
+    }
+
+    /* GIGSCORE */
+    .gigscore-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .score-ring { position: relative; width: 180px; height: 180px; }
+    .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .score-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .score-num { font-size: 42px; font-weight: 900; }
+    .score-sub { font-size: 13px; color: var(--muted); }
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg, rgba(139,92,246,.2), rgba(59,130,246,.2));
+      border: 1px solid rgba(139,92,246,.35); color: #c4b5fd;
+    }
+    .benefits { list-style: none; width: 100%; }
+    .benefits li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: #cbd5e1; }
+    .benefits li:last-child { border-bottom: none; }
+    .check { color: var(--green); font-size: 16px; }
+
+    /* TRUST STEPS */
+    .trust-steps { position: relative; padding-left: 28px; }
+    .trust-steps::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.08); }
+    .trust-step { position: relative; margin-bottom: 32px; }
+    .trust-step:last-child { margin-bottom: 0; }
+    .step-dot {
+      position: absolute; left: -38px; width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .step-dot.blue { background: rgba(59,130,246,.2); border: 1px solid rgba(59,130,246,.35); }
+    .step-dot.purple { background: rgba(139,92,246,.2); border: 1px solid rgba(139,92,246,.35); }
+    .step-dot.green { background: rgba(16,185,129,.2); border: 1px solid rgba(16,185,129,.35); }
+    .step-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* CHART */
+    .chart-wrap { height: 300px; position: relative; }
+
+    /* CHATBOT */
+    .chat-fab {
+      position: fixed; bottom: 28px; right: 28px; z-index: 300;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border: none; cursor: pointer; font-size: 24px;
+      box-shadow: 0 0 30px rgba(99,102,241,.5);
+      transition: all .25s; display: flex; align-items: center; justify-content: center;
+    }
+    .chat-fab:hover { transform: scale(1.1); box-shadow: 0 0 45px rgba(99,102,241,.7); }
+    .chat-window {
+      position: fixed; bottom: 100px; right: 28px; z-index: 300;
+      width: 340px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      display: none; flex-direction: column;
+    }
+    .chat-window.open { display: flex; animation: slide-up .25s ease; }
+    @keyframes slide-up { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .chat-head {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      padding: 16px 20px; display: flex; align-items: center; gap: 10px;
+    }
+    .chat-head-title { font-size: 14px; font-weight: 700; }
+    .chat-head-sub { font-size: 12px; opacity: .7; }
+    .chat-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+    .chat-msg { padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; max-width: 88%; }
+    .chat-msg.user { background: linear-gradient(135deg, var(--blue), var(--purple)); align-self: flex-end; color: #fff; }
+    .chat-msg.ai { background: rgba(255,255,255,.06); border: 1px solid var(--border); color: #e2e8f0; }
+    .chat-qs { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .chat-q {
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,.05); border: 1px solid var(--border);
+      color: var(--blue); cursor: pointer; text-align: left; transition: all .15s;
+    }
+    .chat-q:hover { background: rgba(59,130,246,.1); border-color: rgba(59,130,246,.3); }
+
+    /* SECTION SPACING */
+    .page-content { display: flex; flex-direction: column; gap: 60px; padding-top: 120px; padding-bottom: 80px; }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 40px 32px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 14px; position: relative; z-index: 1;
+    }
+    footer strong { color: #fff; }
+
+    /* COUNTER ANIM */
+    @keyframes count-up { from{opacity:0} to{opacity:1} }
+
+    /* MOBILE */
+    @media(max-width:640px){
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      section { padding: 0 18px; }
+      .payout-card { padding: 24px; }
+      .payout-amount { font-size: 44px; }
+    }
+
+    /* RESPONSIVE LABEL HIDE */
+    @media(max-width:900px){
+      .nav-link:not(.nav-emergency) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div id="flash" class="flash-overlay" style="display:none"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">🛡️</div>
+    <span class="nav-logo-text">GigShield <span>X</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#dashboard" class="nav-link active">Dashboard</a>
+    <a href="#insights" class="nav-link">Insights</a>
+    <a href="#coverage" class="nav-link">Coverage</a>
+    <button class="nav-emergency" onclick="triggerSimulation()">⚡ Emergency</button>
+  </div>
+  <div class="nav-right">
+    <div class="ai-badge"><div class="ai-dot"></div>AI Active</div>
+    <button class="btn-signin">Sign In</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-content">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <button class="simulate-btn" id="simBtn" onclick="triggerSimulation()">
+        ⚡ Simulate Rain Event
+      </button>
+
+      <h1>You're protected<br><span class="gradient-text">before risk hits.</span></h1>
+      <p>AI predicts, verifies, and pays instantly. Never lose a day's wage to the unexpected.</p>
+
+      <div class="protected-counter">
+        <div class="icon">🛡️</div>
+        <div>
+          <div class="label">Total protected today</div>
+          <div class="amount">₹<span id="counter">0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard">
+
+      <!-- ALERT BANNER (hidden initially) -->
+      <div class="alert-banner" id="alertBanner" style="display:none">
+        <div class="alert-left">
+          <div class="alert-icon">⚠️</div>
+          <div>
+            <div class="alert-title">Severe Thunderstorm Warning</div>
+            <div class="alert-sub">4:00 PM – 8:00 PM • Delivery volume dropping 60%</div>
+          </div>
+        </div>
+        <button class="btn-protect" onclick="triggerSimulation()">Activate Coverage</button>
+      </div>
+
+      <!-- RISK + CHART -->
+      <div class="grid2">
+
+        <!-- SMART RISK CARD -->
+        <div class="card" id="riskCard">
+          <div class="sec-header">
+            <div class="sec-title">Smart Risk</div>
+            <div class="toggle-group">
+              <button class="toggle-btn active" onclick="setDay(false,this)">Today</button>
+              <button class="toggle-btn" onclick="setDay(true,this)">Tomorrow</button>
+            </div>
+          </div>
+          <div class="risk-header">
+            <div>
+              <div class="risk-badge low" id="riskBadge">LOW</div>
+              <div class="risk-amount">₹<span id="predictedLoss">120</span></div>
+              <div style="font-size:13px;color:var(--muted)">Predicted loss</div>
+            </div>
+            <div class="ring-wrap">
+              <canvas id="ringCanvas" width="70" height="70"></canvas>
+              <div class="ring-label" id="ringLabel">30%</div>
+            </div>
+          </div>
+          <div class="risk-grid">
+            <div><div class="risk-stat-label">🌧 Rain Prob.</div><div class="risk-stat-val" id="rainPct">10%</div></div>
+            <div><div class="risk-stat-label">⏱ Active Hrs</div><div class="risk-stat-val" id="activeHrs">6.5 hrs</div></div>
+          </div>
+        </div>
+
+        <!-- AI INSIGHT GRAPH -->
+        <div class="card">
+          <div class="sec-header">
+            <div class="sec-title">📊 Income Forecast</div>
+            <div style="display:flex;gap:14px;font-size:12px;color:var(--muted)">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-right:4px"></span>Expected</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--purple);margin-right:4px"></span>Actual</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="incomeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYOUT SECTION (hidden initially) -->
+      <div id="payoutSection" style="display:none;margin-bottom:24px">
+        <div class="payout-card">
+          <div class="payout-left">
+            <div class="payout-badge">✅ Instant Payout Processed</div>
+            <div class="payout-amount">₹<span id="payoutNum">0</span></div>
+            <div class="payout-sub">Credited instantly to your UPI.</div>
+          </div>
+          <div class="payout-right">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Calculation</div>
+            <div class="payout-row"><span>Expected Earnings</span><span>₹800</span></div>
+            <div class="payout-row"><span>Actual Earnings</span><span>₹350</span></div>
+            <div class="payout-row"><span>Total Payout</span><span>₹450</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP + TRUST + GIGSCORE -->
+      <div class="grid3" id="coverage">
+
+        <!-- HEATMAP -->
+        <div class="card">
+          <div class="card-label">🗺 Live Payout Map — Mumbai</div>
+          <div class="heatmap-grid" id="heatmap"></div>
+          <div class="heat-live">
+            <span style="color:var(--red);animation:pulse-dot 1.5s infinite">●</span>
+            ₹24,600 paid in last 20 mins
+          </div>
+        </div>
+
+        <!-- TRUST EXPLAINER -->
+        <div class="card">
+          <div class="card-label">🧠 How Verification Works</div>
+          <div class="trust-steps">
+            <div class="trust-step">
+              <div class="step-dot blue">🌧️</div>
+              <div class="step-title">1. Rain Detected</div>
+              <div class="step-desc">Live weather APIs confirm localized heavy rainfall in your zone.</div>
+            </div>
+            <div class="trust-step">
+              <div class="step-dot purple">📍</div>
+              <div class="step-title">2. Presence Verified</div>
+              <div class="step-desc">Encrypted GPS pings confirm you were online and active 3+ hours.</div>
+            </div>
+            <div class="trust-step">
+              <div class="step-dot green">⚡</div>
+              <div class="step-title">3. Instant Transfer</div>
+              <div class="step-desc">Loss calculated and ₹450 routed to your UPI immediately.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GIGSCORE -->
+        <div class="card" id="gigscore">
+          <div class="card-label">🎯 Your GigScore</div>
+          <div class="gigscore-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 36 36">
+                <path stroke="rgba(255,255,255,0.06)" stroke-width="2" fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                <path id="scorePath" stroke="#8b5cf6" stroke-width="2" fill="none"
+                  stroke-linecap="round" stroke-dasharray="0,100"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  style="transition:stroke-dasharray 2s ease"/>
+              </svg>
+              <div class="score-label">
+                <div class="score-num">812</div>
+                <div class="score-sub">/ 1000</div>
+              </div>
+            </div>
+            <div class="tier-badge">⭐ Platinum Tier</div>
+            <ul class="benefits">
+              <li><span class="check">✓</span>Lower premium — save ₹120/mo</li>
+              <li><span class="check">✓</span>Priority payout &lt; 30 seconds</li>
+              <li><span class="check">✓</span>Extended cover up to ₹5,000/day</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIGHTS SECTION -->
+    <section id="insights">
+      <div class="sec-header">
+        <div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:6px">📈 Income Intelligence</div>
+          <div class="sec-title">Know your money before it moves.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <!-- Tax Tracker -->
+        <div class="card">
+          <div class="card-label">💰 Tax Liability Tracker</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:20px">As a gig worker, <strong style="color:#fff">no TDS is deducted</strong>. Provision your own tax to avoid year-end shock.</p>
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;font-size:13px">
+            <span style="color:var(--muted)">Projected annual income</span>
+            <strong id="taxIncomeLabel">₹2,58,036</strong>
+          </div>
+          <input type="range" id="taxSlider" min="100000" max="1500000" step="10000" value="258036"
+            oninput="updateTax()"
+            style="width:100%;accent-color:var(--blue);margin-bottom:8px"/>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:20px"><span>₹1L</span><span>₹15L</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:14px;padding:16px;text-align:center">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Annual Tax Owed</div>
+              <div style="font-size:22px;font-weight:800;color:#f87171">₹<span id="taxAmount">0</span></div>
+            </div>
+            <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:14px;padding:16px;text-align:center">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Provision / Month</div>
+              <div style="font-size:22px;font-weight:800;color:#34d399">₹<span id="taxMonthly">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Savings -->
+        <div class="card">
+          <div class="card-label">🐷 Smart Savings Autopilot</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:20px">AI calculates exactly how much to save today based on your predicted bad days ahead.</p>
+          <div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:14px;padding:20px;margin-bottom:20px">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px">AI Recommendation today</div>
+            <div style="font-size:36px;font-weight:900;color:var(--blue)">₹71<span style="font-size:18px;color:var(--muted)">/day</span></div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:4px">Covers 4 risky days ahead (₹2,887 gap)</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--muted)">Emergency buffer</span><span>68%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden"><div style="height:100%;width:68%;background:var(--purple);border-radius:999px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--muted)">Tax provision</span><span>45%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden"><div style="height:100%;width:45%;background:var(--yellow);border-radius:999px"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="color:var(--muted)">Platform downtime buffer</span><span>80%</span></div>
+              <div style="height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden"><div style="height:100%;width:80%;background:var(--green);border-radius:999px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <strong>GigShield X</strong> — Protecting gig workers across India.<br/>
+  <span style="font-size:12px;margin-top:6px;display:block">AI-powered · Zero paperwork · Instant payout</span>
+</footer>
+
+<!-- CHATBOT -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">💬</button>
+<div class="chat-window" id="chatWindow">
+  <div class="chat-head">
+    <div>
+      <div class="chat-head-title">GigShield AI Assistant</div>
+      <div class="chat-head-sub">● Online · Responds instantly</div>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-msg ai">Hi! I'm your GigShield AI. Ask me anything about your coverage or payouts 👋</div>
+  </div>
+  <div class="chat-qs">
+    <button class="chat-q" onclick="askChat('Why did I get ₹450?')">Why did I get ₹450?</button>
+    <button class="chat-q" onclick="askChat('What\'s my risk tomorrow?')">What's my risk tomorrow?</button>
+    <button class="chat-q" onclick="askChat('How do I increase my GigScore?')">How do I increase my GigScore?</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────
+let isSimulating = false;
+let isTomorrow = false;
+
+const todayData  = { level:'LOW',    loss:120, pct:30,  rain:'10%',  hrs:'6.5 hrs' };
+const tmrwData   = { level:'HIGH',   loss:680, pct:85,  rain:'90%',  hrs:'Est. 4 hrs' };
+
+// ─── COUNTER ───────────────────────────────────
+let counterTarget = 124000, counterCurrent = 0;
+function animateCounter() {
+  const el = document.getElementById('counter');
+  const step = Math.ceil((counterTarget - counterCurrent) / 40);
+  counterCurrent = Math.min(counterCurrent + step, counterTarget);
+  el.textContent = counterCurrent.toLocaleString('en-IN');
+  if (counterCurrent < counterTarget) requestAnimationFrame(animateCounter);
+}
+animateCounter();
+
+// ─── RING PROGRESS ─────────────────────────────
+function drawRing(pct, color) {
+  const canvas = document.getElementById('ringCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,70,70);
+  ctx.beginPath(); ctx.arc(35,35,28,0,Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(35,35,28,-Math.PI/2,-Math.PI/2 + (pct/100)*Math.PI*2);
+  ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.stroke();
+}
+drawRing(30, '#3b82f6');
+
+// ─── GIGSCORE RING ─────────────────────────────
+setTimeout(() => {
+  document.getElementById('scorePath').setAttribute('stroke-dasharray', '81.2,100');
+}, 300);
+
+// ─── HEATMAP ───────────────────────────────────
+const heatmap = document.getElementById('heatmap');
+const tooltips = ['All clear — ₹0 payout','Risk zone — monitoring','🔴 ₹24,600 paid in last 20 mins'];
+for (let i = 0; i < 48; i++) {
+  const r = Math.random();
+  const cls = r < 0.18 ? 'active' : r < 0.45 ? 'medium' : 'safe';
+  const tip = cls === 'active' ? tooltips[2] : cls === 'medium' ? tooltips[1] : tooltips[0];
+  const cell = document.createElement('div');
+  cell.className = `heat-cell ${cls}`;
+  cell.innerHTML = `<div class="heat-tooltip">${tip}</div>`;
+  heatmap.appendChild(cell);
+}
+
+// ─── INCOME CHART ──────────────────────────────
+const ctx = document.getElementById('incomeChart').getContext('2d');
+const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Expected',
+        data: [900,950,900,900,1100,1200,800],
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)',
+        borderWidth: 2, tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#3b82f6',
+      },
+      {
+        label: 'Actual',
+        data: [820,1040,320,870,1230,1480,640],
+        borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.1)',
+        borderWidth: 2, tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#8b5cf6',
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: 'rgba(13,15,26,0.95)',
+      titleColor: '#fff', bodyColor: '#94a3b8',
+      borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12,
+      callbacks: { label: ctx => ` ₹${ctx.raw}` }
+    }},
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b' } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#64748b', callback: v => '₹'+v } }
+    }
+  }
+});
+
+// ─── RISK UPDATE ───────────────────────────────
+function updateRisk(data) {
+  const badge = document.getElementById('riskBadge');
+  badge.textContent = data.level;
+  badge.className = 'risk-badge ' + data.level.toLowerCase();
+  document.getElementById('ringLabel').textContent = data.pct + '%';
+  document.getElementById('rainPct').textContent = data.rain;
+  document.getElementById('activeHrs').textContent = data.hrs;
+  drawRing(data.pct, data.level === 'HIGH' ? '#ef4444' : data.level === 'MEDIUM' ? '#eab308' : '#3b82f6');
+
+  // Animate loss counter
+  let cur = 0, target = data.loss;
+  const el = document.getElementById('predictedLoss');
+  const interval = setInterval(() => {
+    cur = Math.min(cur + Math.ceil(target/20), target);
+    el.textContent = cur;
+    if (cur >= target) clearInterval(interval);
+  }, 40);
+
+  // Card glow
+  const card = document.getElementById('riskCard');
+  card.classList.toggle('high-risk', data.level === 'HIGH');
+}
+
+// ─── TOGGLE TODAY/TOMORROW ─────────────────────
+function setDay(isTmrw, btn) {
+  if (isSimulating) return;
+  isTomorrow = isTmrw;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateRisk(isTmrw ? tmrwData : todayData);
+  document.getElementById('alertBanner').style.display = isTmrw ? 'flex' : 'none';
+}
+
+// ─── SIMULATE RAIN EVENT ───────────────────────
+function triggerSimulation() {
+  if (isSimulating) return;
+  isSimulating = true;
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('simBtn').style.display = 'none';
+
+  // Flash
+  const flash = document.getElementById('flash');
+  flash.style.display = 'block';
+  setTimeout(() => { flash.style.display = 'none'; }, 3000);
+
+  // Show alert
+  document.getElementById('alertBanner').style.display = 'flex';
+
+  // Update risk to HIGH
+  updateRisk(tmrwData);
+
+  // Update chart to show simulated drop
+  chart.data.datasets[1].data = [820,1040,320,870,350,480,300];
+  chart.update();
+
+  // After 2.5s show payout
+  setTimeout(() => {
+    const ps = document.getElementById('payoutSection');
+    ps.style.display = 'block';
+    ps.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Animate payout number
+    let cur = 0;
+    const el = document.getElementById('payoutNum');
+    const iv = setInterval(() => {
+      cur = Math.min(cur + 12, 450);
+      el.textContent = cur;
+      if (cur >= 450) clearInterval(iv);
+    }, 25);
+  }, 2500);
+}
+
+// ─── TAX CALCULATOR ────────────────────────────
+function calcTax(income) {
+  if (income <= 300000) return 0;
+  if (income <= 700000) return (income - 300000) * 0.05;
+  if (income <= 1000000) return 20000 + (income - 700000) * 0.10;
+  if (income <= 1200000) return 50000 + (income - 1000000) * 0.15;
+  if (income <= 1500000) return 80000 + (income - 1200000) * 0.20;
+  return 140000 + (income - 1500000) * 0.30;
+}
+function updateTax() {
+  const income = +document.getElementById('taxSlider').value;
+  const tax = calcTax(income);
+  document.getElementById('taxIncomeLabel').textContent = '₹' + income.toLocaleString('en-IN');
+  document.getElementById('taxAmount').textContent = Math.round(tax).toLocaleString('en-IN');
+  document.getElementById('taxMonthly').textContent = Math.round(tax/12).toLocaleString('en-IN');
+}
+updateTax();
+
+// ─── CHATBOT ───────────────────────────────────
+const answers = {
+  'Why did I get ₹450?': 'Our AI detected heavy rain in Andheri East (90% intensity). GPS verified you were active for 4.1 hrs. Your expected earnings were ₹800 but you only made ₹350 — so ₹450 was automatically transferred to your UPI within seconds. ✅',
+  "What's my risk tomorrow?": "Tomorrow looks HIGH risk 🌧️. Rain probability is 90%, demand index is only 35/100. We predict a ₹680 income gap. Your coverage is pre-activated — you'll receive the payout automatically if the event triggers.",
+  'How do I increase my GigScore?': 'Complete 20+ trips/deliveries per week, maintain 4.5+ rating, stay active during peak hours, and keep your UPI linked. Consistent activity over 60 days can push you from 812 to 900+ — unlocking ₹0 premium! 🚀'
+};
+function toggleChat() {
+  const w = document.getElementById('chatWindow');
+  w.classList.toggle('open');
+}
+function askChat(q) {
+  const body = document.getElementById('chatBody');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-msg user'; userMsg.textContent = q;
+  body.appendChild(userMsg);
+  body.scrollTop = body.scrollHeight;
+  setTimeout(() => {
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'chat-msg ai'; aiMsg.textContent = answers[q] || 'Let me check that for you...';
+    body.appendChild(aiMsg);
+    body.scrollTop = body.scrollHeight;
+  }, 600);
+}
+
+// ─── NAV ACTIVE STATE ──────────────────────────
+const sections = ['hero','dashboard','insights'];
+window.addEventListener('scroll', () => {
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= 120 && rect.bottom > 120) {
+      document.querySelectorAll('.nav-link:not(.nav-emergency)').forEach(l => l.classList.remove('active'));
+      const map = { hero:'Dashboard', dashboard:'Dashboard', insights:'Insights', coverage:'Coverage' };
+    }
+  });
+});
+</script>
+</body>
+</html>
